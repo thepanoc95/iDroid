@@ -145,6 +145,20 @@ scripts/test-gpu.sh --script gpu/tests/stress.sh       # several at once, one ki
 scripts/test-gpu.sh --script gpu/tests/kill.sh         # killed at points of its run
 ```
 
+When the runtime refuses a device at its Vulkan feature floor, build and run the standalone
+probe to see what the Android system loader exposes before that check:
+
+```sh
+scripts/build-gpu.sh probe
+adb push build/gpu/host/bin/vulkan-probe /data/local/tmp/vulkan-probe
+adb shell chmod 755 /data/local/tmp/vulkan-probe
+adb shell /data/local/tmp/vulkan-probe
+```
+
+The report includes device/driver identity, Vulkan 1.0 and 1.1 features, key limits, and device
+extensions. Run it on the Android device, not in Termux's desktop Mesa environment, which may
+select llvmpipe instead of the system Vulkan driver.
+
 `test-gpu.sh` runs a program with a host of its own (its own socket and directory), this
 build's, beside whatever system runs on the device. With `IDROID_TARGET=app` in the
 environment it does so on the app's firmware and as the app's user: ikernel, the host and
