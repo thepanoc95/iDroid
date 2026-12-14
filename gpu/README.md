@@ -60,6 +60,13 @@ Besides the device and build requirements ([README.md](../README.md),
   compositing on the CPU (`--gpu-not backboardd`, with fwprep's `idroid-restore-apps`).
   Tested on ARM Mali-G78 (Google Pixel 6 / Tensor, driver `v1.r54p3`), which a phone's
   system cannot use (it blends into `R32Float`);
+- PowerVR B-Series (MediaTek MT6855 / Dimensity 7020, moto g54 5G, driver `1.15@6133110`,
+  Vulkan 1.1.170) is refused before the floor reads a feature: the floor is a Vulkan 1.3 one
+  (`floor.rs`, `VERSION`) and this driver is a 1.1 device. The small floor does not help, and
+  the package's Turnip is Mesa's Adreno driver, which finds no device there, and the app no
+  longer starts it on a SoC it knows is not Qualcomm's. The logs, and
+  which of its vendor files this stack uses, are in
+  [docs/gpu/powervr-bxm-8-256.md](../docs/gpu/powervr-bxm-8-256.md);
 - [rustup](https://rustup.rs). The reims-vgpu working copy names its toolchain (a dated
   nightly, installed on first use); that toolchain needs the Android target:
   `rustup target add aarch64-linux-android` run inside `work/src/reims-vgpu`.

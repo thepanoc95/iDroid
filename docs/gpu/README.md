@@ -20,3 +20,7 @@ drivers). For build instructions, architecture overview, and test commands, see
   root, `gpu-host`'s performance hint session (83–93 frames a second on a Home Screen drag
   without it, 100–109 with it), and the fewer bytes synced and copied in per frame (announced
   host writes).
+- [PowerVR B-Series BXM-8-256 (MT6855, moto g54 5G)](powervr-bxm-8-256.md) — what the
+  Android 16 driver reports (`1.15@6133110`, Vulkan 1.1.170, compute workgroups of 512), which
+  of its `/vendor` files iDroid uses, where the Android 16 vendor image comes from, and the
+  probe runs that say whether the device is above the floor. Not yet verified on a device.
