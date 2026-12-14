@@ -1,8 +1,8 @@
 #!/bin/bash
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-# Builds the GPU path's three parts into build/gpu (the sources: scripts/gpu-sources.sh).
-#   scripts/build-gpu.sh [lib] [bundle] [host] [record]     (default: lib bundle host)
+# Builds the GPU path's components into build/gpu (the sources: scripts/gpu-sources.sh).
+#   scripts/build-gpu.sh [lib] [bundle] [host] [record] [probe] (default: lib bundle host)
 #
 #   lib     reims-vgpu's host library for Android arm64, laid out as `cargo xtask dist` lays
 #           one out on Linux: build/gpu/dist/lib/libreims_vgpu.so, bin/reims-vgpu-compile (the
@@ -18,6 +18,8 @@
 #           ../lib, and beside the host, where an app's package has it).
 #   record  record-device (gpu/record), which writes the record of a device's answers that
 #           ikernel --gpu-record reads: build/gpu/host/bin/record-device.
+#   probe   Android Vulkan capability probe (gpu/host), which lists devices, API versions,
+#           Vulkan 1.0/1.1 features, limits and extensions without metal2vulkan's feature floor.
 #   driver  what gpu-host --driver takes, where the device's own driver is below metal2vulkan's
 #           floor (Qualcomm's for the Adreno 740: no shaderInt64): Mesa's Turnip built for Android
 #           on KGSL, libidroid_vulkan.so (gpu/host/vulkan_shim.c) and libadrenotools' hooks, in
@@ -158,6 +160,14 @@ build_record() {
     echo "built $H/bin/record-device"
 }
 
+build_probe() {
+    local H=$GPU_OUT/host
+    mkdir -p "$H/bin"
+    "$CC_aarch64_linux_android" -std=c11 -O2 -Wall -Wextra -Werror \
+        "$REPO/gpu/host/vulkan-probe.c" -o "$H/bin/vulkan-probe" -lvulkan
+    echo "built $H/bin/vulkan-probe"
+}
+
 # Runs a command with its output in a log of its own, and that log's end on the terminal where it
 # fails: a CI run shows why, the log keeps the rest.
 logged() {
@@ -290,8 +300,9 @@ for part in "$@"; do
         bundle) build_bundle ;;
         host) build_host ;;
         record) build_record ;;
+        probe) build_probe ;;
         driver) build_driver ;;
-        *) echo "build-gpu.sh: no part '$part' (lib, bundle, host, record, driver)" >&2; exit 2 ;;
+        *) echo "build-gpu.sh: no part '$part' (lib, bundle, host, record, probe, driver)" >&2; exit 2 ;;
     esac
 done
 
