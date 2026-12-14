@@ -218,9 +218,47 @@ final class Gpu {
         return order;
     }
 
+    /**
+     * The names that say a SoC is not Qualcomm's: Turnip is Mesa's driver for its Adreno GPUs.
+     * `Build.HARDWARE` carries them on every version (a MediaTek phone's `mt6855`), the SoC's
+     * own from Android 12 on.
+     */
+    private static final String[] NOT_QUALCOMM = {
+            "mediatek", "mtk", "mt6", "mt8", "mt9", "samsung", "exynos", "google",
+            "tensor", "gs1", "gs2", "hisilicon", "kirin", "unisoc", "sprd", "nvidia",
+            "tegra", "amlogic",
+    };
+
+    /**
+     * Whether the SoC is known not to be Qualcomm's. On another vendor's GPU Turnip's loader
+     * lists no physical device, so the attempt costs a host start and one refused line at every
+     * boot that the device's own driver does not take (a MediaTek phone's PowerVR BXM-8-256:
+     * docs/gpu/powervr-bxm-8-256.md). A SoC that no name here matches is still tried: it may be
+     * an Adreno whose maker the system does not report.
+     */
+    private static boolean notQualcommSoC() {
+        boolean known = android.os.Build.VERSION.SDK_INT >= 31;
+        String[] names = {
+                known ? android.os.Build.SOC_MANUFACTURER : null,
+                known ? android.os.Build.SOC_MODEL : null,
+                android.os.Build.HARDWARE,
+        };
+        for (String name : names) {
+            if (name == null) continue;
+            String lower = name.toLowerCase(java.util.Locale.ROOT);
+            for (String other : NOT_QUALCOMM)
+                if (lower.startsWith(other)) return true;
+        }
+        return false;
+    }
+
+    /**
+     * Whether the package carries Turnip and this SoC can have it: Turnip is Mesa's Adreno
+     * driver, so it goes untried on another vendor's GPU (notQualcommSoC).
+     */
     static boolean carriesTurnip(Context c) {
         File libs = new File(c.getApplicationInfo().nativeLibraryDir);
-        return new File(libs, TURNIP).exists() && new File(libs, SHIM).exists();
+        return new File(libs, TURNIP).exists() && new File(libs, SHIM).exists() && !notQualcommSoC();
     }
 
     /**
